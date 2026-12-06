@@ -17,12 +17,23 @@ int Grid[50][50];
 struct Light {
 	int id;
 	int num_neighbors;
+	int x;
+	int y;
 	vector<Light*> neighbors;
 	bool placed;
 };
 
 Light* lights[2050];
 int grid_size; // length of one edge of the grid
+
+
+
+void place_light(Light* l, int x, int y) {
+	l->x = x;
+	l->y = y;
+	l->placed = true;
+	Grid[x][y] = l->id;
+}
 
 Light* find_unplaced_neighbor(Light* l, int expected_placed_neighbors, int max_neighbors) {
 	for (int i = 0; i < l->num_neighbors; i++) {
@@ -47,13 +58,11 @@ void fill_row(int x, int middle_size, int end_size, int expected_placed_neighbor
 	Light* current = lights[Grid[x][0]];
 	Light* next = find_unplaced_neighbor(current, expected_placed_neighbors, max_expected_neighbors);
 	while (next->num_neighbors != end_size) {
-		Grid[x][y] = next->id;
-		next->placed = true;
+		place_light(next, x, y);
 		next = find_unplaced_neighbor(next, expected_placed_neighbors, max_expected_neighbors);
 		y++;
 	}
-	Grid[x][y] = next->id;
-	next->placed = true;
+	place_light(next, x, y);
 	y++;
 	grid_size = y;
 }
@@ -78,16 +87,27 @@ void add_connection(int id_a, int id_b) {
 	b->neighbors.push_back(a);
 }
 
-void print_coordinate(int id) {
-	for (int x = 0; x < grid_size; x++) {
-		for (int y = 0; y < grid_size; y++) {
-			if (Grid[x][y] == id) {
-				cout << id << " is at " << x << "," << y << endl;
-				return;
-			}
-		}
+int try_orientation_x(int x1, int x2, int x3, int x2026) {
+	int diff1 = x1 - 47;
+	int diff2 = x2 - 29;
+	int diff3 = x3 - 56;
+	if (diff1 == diff2 && diff1 == diff3) {
+		return x2026 + 47 - x1;
 	}
+	return 0;
 }
+
+
+int try_orientation_y(int y1, int y2, int y3, int y2026) {
+	int diff1 = y1 - 30;
+	int diff2 = y2 - 59;
+	int diff3 = y3 - 35;
+	if (diff1 == diff2 && diff1 == diff3) {
+		return y2026 + 30 - y1;
+	}
+	return 0;
+}
+
 
 int main(int argc, char* argv[]) {
 	ifstream infile;
@@ -134,24 +154,39 @@ int main(int argc, char* argv[]) {
 		fill_row(0, 3, 2, 1, 3); // fill top row
 		for (int x = 1; x < grid_size - 1; x++) {
 			Light* leftmost = find_unplaced_neighbor(lights[Grid[x - 1][0]], 1, 3);
-			leftmost->placed = true;
-			Grid[x][0] = leftmost->id;
+			place_light(leftmost, x, 0);
 			fill_row(x, 4, 3, 2, 4);
 		}
 		Light* leftmost = find_unplaced_neighbor(lights[Grid[grid_size - 2][0]], 1, 3);
-		leftmost->placed = true;
-		Grid[grid_size - 1][0] = leftmost->id;
+		place_light(leftmost, grid_size - 1, 0);
 		fill_row(grid_size - 1, 3, 2, 2, 3); // fill bottom row
 
 		answer1 = Grid[grid_size / 2][grid_size / 2];
 		cout << "Final answer for part 1 is " << answer1 << "\n";
 
-		for (int i = 1; i < 4; i++) {
-			print_coordinate(i);
-		}
-		print_coordinate(2026);
+		int x1 = lights[1]->x;
+		int x2 = lights[2]->x;
+		int x3 = lights[3]->x;
+		int x2026 = lights[2026]->x;
+		int y1 = lights[1]->y;
+		int y2 = lights[2]->y;
+		int y3 = lights[3]->y;
+		int y2026 = lights[2026]->y;
 
-		cout << "Final answer for part 2 is " << answer2 << "\n";
+		int real_2026x = 0;
+		int real_2026y = 0;
+
+		real_2026x += try_orientation_x(x1, x2, x3, x2026);
+		real_2026x += try_orientation_x(y1, y2, y3, x2026);
+		real_2026x += try_orientation_x(grid_size - x1, grid_size - x2, grid_size - x3, grid_size - x2026);
+		real_2026x += try_orientation_x(grid_size - y1, grid_size - y2, grid_size - y3, grid_size - y2026);
+
+		real_2026y += try_orientation_y(x1, x2, x3, x2026);
+		real_2026y += try_orientation_y(y1, y2, y3, x2026);
+		real_2026y += try_orientation_y(grid_size - x1, grid_size - x2, grid_size - x3, grid_size - x2026);
+		real_2026y += try_orientation_y(grid_size - y1, grid_size - y2, grid_size - y3, grid_size - y2026);
+
+		cout << "Final answer for part 2 is " << real_2026x << "," << real_2026y <<  "\n";
 	}
 
 	else {
