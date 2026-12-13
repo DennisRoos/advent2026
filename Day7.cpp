@@ -15,9 +15,6 @@ using namespace std;
 
 struct Object {
 	int number;
-	int x;
-	int y;
-	bool found;
 	string name;
 };
 
@@ -48,23 +45,9 @@ void make_fresh_object(string name) {
 	if (objects.count(name) == 0) {
 		Object o = Object();
 		o.name = name;
-		o.found = false;
 		o.number = object_number;
 		object_number++;
 		objects[name] = o;
-	}
-}
-
-void Matrix2(int height, int width) {
-	for (int j = 1; j <= height; j++) {
-		for (int i = 1; i <= height; i++) {
-			if (i != j) {
-				float b = X[i][j] / X[j][j];
-				for (int k = 1; k <= width; k++) {
-					X[i][k] = X[i][k] - b * X[j][k];
-				}
-			}
-		}
 	}
 }
 
