@@ -111,11 +111,9 @@ void floodfill_recursive(Room* r, int x, int y, long long d, int level, int dire
 		return;
 	}
 
-
 	D[x][y] = d;
 	long long move;
 	Room* s = M[r->recursive[x][y]];
-	//cout << r->room_char << ": " << x << "," << y << " :" << d << " , " << s->room_char << " " << direction << endl;
 
 	move = s->distance[level][direction][1]; //move east
 	if (move != max_ll) {
@@ -142,7 +140,6 @@ void map_recursive_room(Room* r, int level) {
 	int next_level = level + 1;
 
 	reset_distances();
-	//cout << "trying from north" << endl;
 	floodfill_recursive(r, 0, half_width, 0, level, 0);  // from north
 	r->distance[next_level][0][1] = E;
 	r->distance[next_level][1][0] = E;
@@ -154,7 +151,6 @@ void map_recursive_room(Room* r, int level) {
 	r->distance[next_level][3][0] = W;
 
 	reset_distances();
-	//cout << "trying from east" << endl;
 	floodfill_recursive(r, half_width, width - 1, 0, level, 1);  // from east
 	r->distance[next_level][1][2] = S;
 	r->distance[next_level][2][1] = S;
@@ -163,7 +159,6 @@ void map_recursive_room(Room* r, int level) {
 	r->distance[next_level][3][1] = W;
 
 	reset_distances();
-	//cout << "trying from south" << endl;
 	floodfill_recursive(r, width - 1, half_width, 0, level, 2);  // from south
 	r->distance[next_level][2][3] = W;
 	r->distance[next_level][3][2] = W;
@@ -229,46 +224,11 @@ int main(int argc, char* argv[]) {
 
 	for (int i = 0; i < rooms.size(); i++) {
 		map_mundane_room(rooms[i]);
-
-		/*cout << endl << "Level: -1 for room " << rooms[i]->room_char << endl;
-		for (int x = 0; x < 4; x++) {
-			for (int y = 0; y < 4; y++) {
-				cout << rooms[i]->distance[0][x][y] << " ";
-			}
-			cout << endl;
-		}*/
-
-
-
-	}
-	cout << endl << "Level: -1 for room " << T->room_char << endl;
-	for (int x = 0; x < 4; x++) {
-		for (int y = 0; y < 4; y++) {
-			cout << T->distance[0][x][y] << " ";
-		}
-		cout << endl;
 	}
 
-	for (int level = 0; level < 10; level++) {
+	for (int level = 0; level < 9; level++) {
 		for (int i = 0; i < rooms.size(); i++) {
 			map_recursive_room(rooms[i], level);
-
-		
-			/*cout << endl << "Level: " << level << " for room " << rooms[i]->room_char << endl;
-			for (int x = 0; x < 4; x++) {
-				for (int y = 0; y < 4; y++) {
-					cout << rooms[i]->distance[level + 1][x][y] << " ";
-				}
-				cout << endl;
-			}*/
-
-		}
-		cout << endl << "Level: " << level << " for room " << T->room_char << endl;
-		for (int x = 0; x < 4; x++) {
-			for (int y = 0; y < 4; y++) {
-				cout << T->distance[level + 1][x][y] << " ";
-			}
-			cout << endl;
 		}
 	}
 	answer1 = T->distance[9][3][1] - 1;  //distance after 8 recursions, from west to east
